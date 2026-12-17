@@ -1,3 +1,4 @@
+
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const Session = require("../models/Session");
@@ -53,6 +54,33 @@ router.post("/", protect, async (req, res) => {
     });
 
     res.status(201).json(session);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Edit a session
+router.put("/:id", protect, async (req, res) => {
+  try {
+    const { subject, topic, date, duration } = req.body;
+
+    if (!subject || !date || !duration) {
+      return res.status(400).json({
+        message: "Subject, date and duration are required",
+      });
+    }
+
+    const session = await Session.findOneAndUpdate(
+      { _id: req.params.id, user: req.userId },
+      { subject, topic, date, duration },
+      { new: true, runValidators: true }
+    );
+
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    res.json(session);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

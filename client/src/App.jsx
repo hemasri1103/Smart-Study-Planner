@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import {
   LayoutDashboard, BookOpen, CalendarDays, ChartNoAxesCombined,
   Settings, Bell, Search, Plus, Clock, CheckCircle2,
-  Circle, Flame, Target, TrendingUp, Trash2, LogOut
+  Circle, Flame, Target, TrendingUp, Trash2, LogOut, Pencil, X
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, Tooltip
@@ -16,7 +16,8 @@ import {
   getSessions,
   addSession,
   updateSessionStatus,
-  deleteSession
+  deleteSession,
+  updateSession
 } from "./api/api";
 
 const chartData = [
@@ -33,6 +34,7 @@ function App() {
   const [active, setActive] = useState("Dashboard");
   const [items, setItems] = useState([]);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
   const [date, setDate] = useState("");
@@ -81,6 +83,15 @@ function App() {
     setItems([]);
   }
 
+  function resetForm() {
+    setSubject("");
+    setTopic("");
+    setDate("");
+    setDuration("60");
+    setEditingId(null);
+    setShowForm(false);
+  }
+
   async function handleAddSession(e) {
     e.preventDefault();
 
@@ -96,11 +107,45 @@ function App() {
       );
 
       setItems((previous) => [...previous, newSession]);
-      setSubject("");
-      setTopic("");
-      setDate("");
-      setDuration("60");
-      setShowForm(false);
+      resetForm();
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function handleEditSession(session) {
+    setEditingId(session._id);
+    setSubject(session.subject);
+    setTopic(session.topic || "");
+    setDate(new Date(session.date).toISOString().slice(0, 10));
+    setDuration(String(session.duration));
+    setShowForm(true);
+    setError("");
+  }
+
+  async function handleUpdateSession(e) {
+    e.preventDefault();
+
+    try {
+      const updated = await updateSession(
+        editingId,
+        {
+          subject,
+          topic,
+          date,
+          duration: Number(duration),
+        },
+        token
+      );
+
+      setItems((previous) =>
+        previous.map((item) =>
+          item._id === updated._id ? updated : item
+        )
+      );
+
+      resetForm();
       setError("");
     } catch (err) {
       setError(err.message);
@@ -276,7 +321,14 @@ function App() {
 
               <button
                 className="primary-btn"
-                onClick={() => setShowForm(!showForm)}
+                onClick={() => {
+                  if (showForm) {
+                    resetForm();
+                  } else {
+                    setEditingId(null);
+                    setShowForm(true);
+                  }
+                }}
               >
                 <Plus size={17} /> Add Session
               </button>
@@ -285,7 +337,9 @@ function App() {
             {showForm && (
               <form
                 className="session-form"
-                onSubmit={handleAddSession}
+                onSubmit={
+                  editingId ? handleUpdateSession : handleAddSession
+                }
               >
                 <input
                   placeholder="Subject name"
@@ -318,8 +372,18 @@ function App() {
                 />
 
                 <button className="primary-btn" type="submit">
-                  Save Session
+                  {editingId ? "Save Changes" : "Save Session"}
                 </button>
+
+                {editingId && (
+                  <button
+                    className="icon-btn"
+                    type="button"
+                    onClick={resetForm}
+                  >
+                    <X size={16} /> Cancel Edit
+                  </button>
+                )}
               </form>
             )}
 
@@ -355,6 +419,14 @@ function App() {
                         ? <CheckCircle2 size={14} />
                         : <Circle size={14} />}
                       {session.status}
+                    </button>
+
+                    <button
+                      className="icon-btn"
+                      title="Edit session"
+                      onClick={() => handleEditSession(session)}
+                    >
+                      <Pencil size={16} />
                     </button>
 
                     <button

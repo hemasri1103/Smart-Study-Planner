@@ -107,3 +107,23 @@ export const deleteSession = async (id, token) => {
 
   return data;
 };
+
+// Edit Session API
+export const updateSession = async (id, sessionData, token) => {
+  const response = await fetch(`${API}/sessions/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(sessionData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Could not update session");
+  }
+
+  return data;
+};
