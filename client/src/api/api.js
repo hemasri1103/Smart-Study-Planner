@@ -1,4 +1,5 @@
-const API = "http://localhost:5000/api";
+
+const API = "https://smart-study-planner-fqtw.onrender.com/api";
 
 export const registerUser = async (userData) => {
   const response = await fetch(`${API}/auth/register`, {
