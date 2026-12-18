@@ -37,11 +37,11 @@ router.get("/", protect, async (req, res) => {
 // Add a session
 router.post("/", protect, async (req, res) => {
   try {
-    const { subject, topic, date, duration } = req.body;
+    const { subject, topic, date, duration, reminderTime } = req.body;
 
-    if (!subject || !date || !duration) {
+    if (!subject || !date || !duration || !reminderTime) {
       return res.status(400).json({
-        message: "Subject, date and duration are required",
+        message: "Subject, date, duration and reminder time are required",
       });
     }
 
@@ -51,6 +51,7 @@ router.post("/", protect, async (req, res) => {
       topic,
       date,
       duration,
+      reminderTime,
     });
 
     res.status(201).json(session);
@@ -62,17 +63,17 @@ router.post("/", protect, async (req, res) => {
 // Edit a session
 router.put("/:id", protect, async (req, res) => {
   try {
-    const { subject, topic, date, duration } = req.body;
+    const { subject, topic, date, duration, reminderTime } = req.body;
 
-    if (!subject || !date || !duration) {
+    if (!subject || !date || !duration || !reminderTime) {
       return res.status(400).json({
-        message: "Subject, date and duration are required",
+        message: "Subject, date, duration and reminder time are required",
       });
     }
 
     const session = await Session.findOneAndUpdate(
       { _id: req.params.id, user: req.userId },
-      { subject, topic, date, duration },
+      { subject, topic, date, duration, reminderTime },
       { new: true, runValidators: true }
     );
 

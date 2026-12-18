@@ -39,6 +39,7 @@ function App() {
   const [topic, setTopic] = useState("");
   const [date, setDate] = useState("");
   const [duration, setDuration] = useState("60");
+  const [reminderTime, setReminderTime] = useState("09:00");
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [user, setUser] = useState(
     JSON.parse(localStorage.getItem("user") || "null")
@@ -88,6 +89,7 @@ function App() {
     setTopic("");
     setDate("");
     setDuration("60");
+    setReminderTime("09:00");
     setEditingId(null);
     setShowForm(false);
   }
@@ -102,6 +104,7 @@ function App() {
           topic,
           date,
           duration: Number(duration),
+          reminderTime,
         },
         token
       );
@@ -120,6 +123,7 @@ function App() {
     setTopic(session.topic || "");
     setDate(new Date(session.date).toISOString().slice(0, 10));
     setDuration(String(session.duration));
+    setReminderTime(session.reminderTime || "09:00");
     setShowForm(true);
     setError("");
   }
@@ -135,6 +139,7 @@ function App() {
           topic,
           date,
           duration: Number(duration),
+          reminderTime,
         },
         token
       );
@@ -371,6 +376,14 @@ function App() {
                   required
                 />
 
+                <label>Reminder time</label>
+                <input
+                  type="time"
+                  value={reminderTime}
+                  onChange={(e) => setReminderTime(e.target.value)}
+                  required
+                />
+
                 <button className="primary-btn" type="submit">
                   {editingId ? "Save Changes" : "Save Session"}
                 </button>
@@ -408,6 +421,11 @@ function App() {
                       </small>
                       {session.topic && (
                         <small>{session.topic}</small>
+                      )}
+                      {session.reminderTime && (
+                        <small>
+                          <Bell size={13} /> Reminder: {session.reminderTime}
+                        </small>
                       )}
                     </div>
 

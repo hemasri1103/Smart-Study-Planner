@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const sessionSchema = new mongoose.Schema(
@@ -23,6 +24,11 @@ const sessionSchema = new mongoose.Schema(
     },
     duration: {
       type: Number,
+      required: true,
+      min: 1,
+    },
+    reminderTime: {
+      type: String,
       required: true,
     },
     status: {
