@@ -39,9 +39,9 @@ router.post("/", protect, async (req, res) => {
   try {
     const { subject, topic, date, duration, reminderTime } = req.body;
 
-    if (!subject || !date || !duration || !reminderTime) {
+    if (!subject || !topic || !date || !duration || !reminderTime) {
       return res.status(400).json({
-        message: "Subject, date, duration and reminder time are required",
+        message: "Subject, topic, date, duration and reminder time are required",
       });
     }
 
