@@ -230,9 +230,18 @@ AI tools were used to assist with project development, debugging, and documentat
 
 
 
-\### Verification
+### Verification
 
 AI-generated code was reviewed and tested by running the application, checking API functionality, validating user inputs, and verifying database operations.
+
+## Test Login Credentials
+
+The following demo account can be used to test the live application:
+
+- **Email:** teststudent2026@example.com
+- **Password:** Test@12345
+
+The account contains sample study session data for testing.
 
 
 
