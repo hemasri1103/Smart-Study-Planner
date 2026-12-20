@@ -186,26 +186,18 @@ Never upload `.env` or secret credentials to GitHub.
 
 The following features were manually tested:
 
-\- User registration and login
-
-\- Adding, editing, and deleting sessions
-
-\- Changing session status
-
-\- Empty-field validation
-
-\- Invalid duration validation
-
-\- Edit form validation
-
-\- Data persistence after refresh
-
-\- Data persistence after logout and login
-
-\- Dashboard progress
-
-\- Due Now and Overdue labels
-
+- User registration and login
+- Adding, editing, and deleting study sessions
+- Changing session status
+- Empty-field validation
+- Invalid duration validation
+- Edit form validation
+- Data persistence after refresh
+- Data persistence after logout and login
+- Dashboard progress tracking
+- Due Now and Overdue labels
+- API endpoint testing using Postman
+- User-specific session access and isolation
 
 
 \## AI-Assisted Development
