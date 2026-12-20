@@ -80,45 +80,35 @@ https://github.com/hemasri1103/Smart-Study-Planner
 
 
 
-\### Backend Installation
+### Backend Installation
 
-1\. Clone the repository:
+1. Clone the repository:
 
-&#x20;  `git clone https://github.com/hemasri1103/Smart-Study-Planner.git`
+   `git clone https://github.com/hemasri1103/Smart-Study-Planner.git`
 
+2. Open the project folder:
 
+   `cd Smart-Study-Planner`
 
-2\. Open the project folder:
+3. Navigate to the server folder:
 
-&#x20;  `cd Smart-Study-Planner`
+   `cd server`
 
+4. Install dependencies:
 
+   `npm install`
 
-3\. Install dependencies:
+5. Create a `.env` file inside the server folder:
 
-&#x20;  `npm install`
+   `MONGO_URI=your_mongodb_connection_string`
 
+   `JWT_SECRET=your_secret_key`
 
+6. Start the backend:
 
-4\. Create a `.env` file in the project root:
+   `node server.js`
 
-
-
-&#x20;  `MONGO\_URI=your\_mongodb\_connection\_string`
-
-
-
-&#x20;  `JWT\_SECRET=your\_secret\_key`
-
-
-
-5\. Start the backend:
-
-&#x20;  `node server.js`
-
-
-
-\### Frontend Installation
+### Frontend Installation
 
 1\. Open another terminal.
 
