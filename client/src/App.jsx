@@ -5,7 +5,7 @@ import {
   LayoutDashboard, BookOpen, CalendarDays, ChartNoAxesCombined,
   Settings, Bell, Search, Plus, Clock, CheckCircle2,
   Circle, Flame, Target, TrendingUp, Trash2, LogOut, Pencil, X,
-  User, Mail, CalendarCheck, Timer
+  User, Mail, CalendarCheck, Timer, AlertCircle
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, Tooltip
@@ -51,6 +51,36 @@ function formatDate(value) {
   );
 }
 
+// Calculate the reminder date and time using the user's local time.
+function getReminderDateTime(session) {
+  const day = dateKey(session.date);
+  const time = session.reminderTime || "09:00";
+
+  if (!day) return null;
+
+  return new Date(`${day}T${time}:00`);
+}
+
+// Determine whether a pending session is due or overdue.
+function getSessionTiming(session, now) {
+  if (session.status === "Completed") return "";
+
+  const reminderDate = getReminderDateTime(session);
+
+  if (!reminderDate || Number.isNaN(reminderDate.getTime())) {
+    return "";
+  }
+
+  const difference = reminderDate.getTime() - now.getTime();
+
+  if (difference < 0) return "Overdue";
+
+  // Due Now means the reminder is within the next 60 minutes.
+  if (difference <= 60 * 60 * 1000) return "Due Now";
+
+  return "";
+}
+
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,9 +105,22 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Refresh reminder labels every minute.
+  const [currentTime, setCurrentTime] = useState(new Date());
+
   useEffect(() => {
-    if (location.pathname === "/" ||
-        !Object.values(routes).includes(location.pathname)) {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (
+      location.pathname === "/" ||
+      !Object.values(routes).includes(location.pathname)
+    ) {
       navigate("/dashboard", { replace: true });
     }
   }, [location.pathname, navigate]);
@@ -252,13 +295,23 @@ function App() {
     (session) => dateKey(session.date) === todayKey()
   );
 
-  const upcomingSessions = items
-    .filter(
-      (session) =>
-        dateKey(session.date) >= todayKey() &&
-        session.status !== "Completed"
-    )
-    .sort((a, b) => dateKey(a.date).localeCompare(dateKey(b.date)));
+  const dueNowItems = pendingItems.filter(
+    (session) => getSessionTiming(session, currentTime) === "Due Now"
+  );
+
+  const overdueItems = pendingItems.filter(
+    (session) => getSessionTiming(session, currentTime) === "Overdue"
+  );
+
+  const upcomingSessions = pendingItems
+    .filter((session) => {
+      const reminderDate = getReminderDateTime(session);
+      return reminderDate && reminderDate > currentTime;
+    })
+    .sort(
+      (a, b) =>
+        getReminderDateTime(a) - getReminderDateTime(b)
+    );
 
   const weeklyData = useMemo(() => {
     const days = [];
@@ -297,6 +350,36 @@ function App() {
     resetForm();
     setShowForm(true);
     navigate("/sessions");
+  }
+
+  function renderTimingBadge(session) {
+    const timing = getSessionTiming(session, currentTime);
+
+    if (!timing) return null;
+
+    return (
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "5px",
+          width: "fit-content",
+          padding: "5px 9px",
+          marginTop: "6px",
+          borderRadius: "6px",
+          fontSize: "12px",
+          fontWeight: "600",
+          color: timing === "Overdue" ? "#f87171" : "#fbbf24",
+          background:
+            timing === "Overdue"
+              ? "rgba(248, 113, 113, 0.12)"
+              : "rgba(251, 191, 36, 0.12)",
+        }}
+      >
+        <AlertCircle size={13} />
+        {timing}
+      </span>
+    );
   }
 
   function renderSessionForm() {
@@ -378,6 +461,7 @@ function App() {
 
             <div className="session-info">
               <strong>{session.subject}</strong>
+
               <small>
                 <Clock size={13} />
                 {formatDate(session.date)} · {session.duration} minutes
@@ -390,6 +474,8 @@ function App() {
                   <Bell size={13} /> Reminder: {session.reminderTime}
                 </small>
               )}
+
+              {renderTimingBadge(session)}
             </div>
 
             <button
@@ -506,6 +592,21 @@ function App() {
             label="Progress"
             value={`${progress}%`}
             note="Your completion rate"
+          />
+        </section>
+
+        <section className="stats-grid" style={{ marginTop: "18px" }}>
+          <Stat
+            icon={Bell}
+            label="Due Now"
+            value={dueNowItems.length}
+            note="Reminders within 60 minutes"
+          />
+          <Stat
+            icon={AlertCircle}
+            label="Overdue"
+            value={overdueItems.length}
+            note="Reminder time has passed"
           />
         </section>
 
@@ -728,6 +829,8 @@ function App() {
             <p>Total sessions: {items.length}</p>
             <p>Completed sessions: {completed}</p>
             <p>Pending sessions: {pendingItems.length}</p>
+            <p>Due now: {dueNowItems.length}</p>
+            <p>Overdue: {overdueItems.length}</p>
             <p>Completion rate: {progress}%</p>
           </div>
 
